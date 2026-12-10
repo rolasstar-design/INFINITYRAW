@@ -8,13 +8,21 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15-intel   # x86_64 nativo; ver nota sobre otoño 2027
+    runs-on: macos-15-intel
     env:
-      MACOSX_DEPLOYMENT_TARGET: "12.0"   # compatible con Monterey
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      - name: Preparar vendor/LibRaw
+        run: |
+          if [ ! -d "vendor/LibRaw/src" ]; then
+            rm -rf vendor/LibRaw
+            mkdir -p vendor
+            git clone --depth 1 --branch 0.22.3 https://github.com/LibRaw/LibRaw.git vendor/LibRaw
+          fi
 
       - uses: dtolnay/rust-toolchain@stable
         with:
